@@ -1,0 +1,6 @@
+{
+  "name": "Meridian Executive — C-Suite & Founder Coaching",
+  "description": "Structured executive coaching platform for startup founders and C-suite leaders covering Leadership Psychology, Board Navigation, and Conflict Management.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
