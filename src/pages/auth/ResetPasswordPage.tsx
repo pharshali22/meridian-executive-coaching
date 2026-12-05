@@ -37,10 +37,15 @@ export function ResetPasswordPage() {
   return (
     <div className="min-h-screen bg-slate-50 flex items-center justify-center p-6">
       <div className="w-full max-w-md space-y-4">
-        <Link to="/login" className="inline-flex items-center gap-1.5 text-xs font-medium text-slate-600 hover:text-slate-900">
-          <ArrowLeft className="h-3.5 w-3.5" />
-          <span>Back to Sign In</span>
-        </Link>
+        <div className="flex items-center justify-between gap-3">
+          <Link to="/login" className="inline-flex items-center gap-1.5 text-xs font-medium text-slate-600 hover:text-slate-900">
+            <ArrowLeft className="h-3.5 w-3.5" />
+            <span>Back to Sign In</span>
+          </Link>
+          <Link to="/" className="text-xs font-medium text-slate-600 hover:text-slate-900">
+            Meridian Home
+          </Link>
+        </div>
 
         <Card>
           <h1 className="text-xl font-semibold text-slate-900">Reset your password</h1>

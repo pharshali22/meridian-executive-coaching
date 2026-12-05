@@ -15,7 +15,7 @@ export interface AdminStatusResponse {
 
 export const authService = {
   async getAdminStatus(): Promise<AdminStatusResponse> {
-    return apiRequest<AdminStatusResponse>('/api/auth/admin-status');
+    return apiRequest<AdminStatusResponse>('/api/auth/admin-status', { timeoutMs: 5000 });
   },
 
   async claimAdmin(payload: { email: string; password: string; fullName: string }): Promise<AuthResponse> {
@@ -124,7 +124,7 @@ export const authService = {
 
   async getSession(): Promise<{ user: UserProfile } | null> {
     try {
-      return await apiRequest<{ user: UserProfile }>('/api/auth/session');
+      return await apiRequest<{ user: UserProfile }>('/api/auth/session', { timeoutMs: 5000 });
     } catch {
       return null;
     }

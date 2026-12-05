@@ -30,6 +30,8 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       try {
         const res = await authService.getSession();
         if (active) setUser(res?.user ?? null);
+      } catch {
+        if (active) setUser(null);
       } finally {
         if (active) setLoading(false);
       }

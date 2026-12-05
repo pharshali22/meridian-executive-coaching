@@ -1,9 +1,9 @@
 import React, { useEffect, useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
-import { ArrowRight, ShieldCheck } from 'lucide-react';
+import { ArrowLeft, ArrowRight, ShieldCheck } from 'lucide-react';
 import { useAuth } from '../../contexts/AuthContext';
 import { useToast } from '../../contexts/ToastContext';
 import { authService, type AdminStatusResponse } from '../../services/authService';
@@ -32,15 +32,23 @@ type RegisterValues = z.infer<typeof registerSchema>;
 type AdminClaimValues = z.infer<typeof adminClaimSchema>;
 
 export function AuthPage({ initialMode = 'login' }: { initialMode?: 'login' | 'register' | 'admin' }) {
+  const [searchParams] = useSearchParams();
+  const requestedRole = searchParams.get('role') === 'coach' ? 'coach' : 'founder';
+
   const [mode, setMode] = useState<'login' | 'register' | 'admin'>(initialMode);
   const [adminStatus, setAdminStatus] = useState<AdminStatusResponse | null>(null);
   const [adminPasscode, setAdminPasscode] = useState('');
   const [submitting, setSubmitting] = useState(false);
   const [authError, setAuthError] = useState<string | null>(null);
 
-  const { setUser, getHomeRoute } = useAuth();
+  const { user, setUser, getHomeRoute } = useAuth();
   const { toast } = useToast();
   const navigate = useNavigate();
+
+  useEffect(() => {
+    setMode(initialMode);
+    setAuthError(null);
+  }, [initialMode]);
 
   useEffect(() => {
     authService.getAdminStatus().then(setAdminStatus).catch(() => {});
@@ -53,8 +61,14 @@ export function AuthPage({ initialMode = 'login' }: { initialMode?: 'login' | 'r
 
   const registerForm = useForm<RegisterValues>({
     resolver: zodResolver(registerSchema),
-    defaultValues: { fullName: '', email: '', password: '', role: 'founder' },
+    defaultValues: { fullName: '', email: '', password: '', role: requestedRole },
   });
+
+  useEffect(() => {
+    if (searchParams.get('role') === 'coach') {
+      registerForm.setValue('role', 'coach');
+    }
+  }, [searchParams, registerForm]);
 
   const adminClaimForm = useForm<AdminClaimValues>({
     resolver: zodResolver(adminClaimSchema),
@@ -145,8 +159,17 @@ export function AuthPage({ initialMode = 'login' }: { initialMode?: 'login' | 'r
     <div className="min-h-screen bg-slate-50 grid lg:grid-cols-2">
       {/* Left Brand / Study Panel */}
       <div className="hidden lg:flex flex-col justify-between bg-slate-900 text-white p-12 relative overflow-hidden">
-        <div className="relative z-10">
-          <p className="font-display text-lg font-bold tracking-tight">Meridian Executive</p>
+        <div className="relative z-10 flex items-center justify-between gap-4">
+          <Link to="/" className="font-display text-lg font-bold tracking-tight hover:text-amber-200 transition-colors">
+            Meridian Executive
+          </Link>
+          <Link
+            to="/"
+            className="inline-flex items-center gap-1.5 text-xs font-medium text-slate-300 hover:text-white transition-colors"
+          >
+            <ArrowLeft className="h-3.5 w-3.5" />
+            <span>Back to Home</span>
+          </Link>
         </div>
 
         <div className="relative z-10 my-auto max-w-lg space-y-6">
@@ -186,6 +209,25 @@ export function AuthPage({ initialMode = 'login' }: { initialMode?: 'login' | 'r
       {/* Right Auth Panel */}
       <div className="flex flex-col justify-center px-6 py-10 sm:px-12 lg:px-16">
         <div className="mx-auto w-full max-w-md space-y-6">
+          <div className="flex items-center justify-between gap-3">
+            <Link
+              to="/"
+              className="inline-flex min-h-[36px] items-center gap-1.5 text-xs font-medium text-slate-600 hover:text-slate-900"
+            >
+              <ArrowLeft className="h-3.5 w-3.5" />
+              <span>Back to Meridian Home</span>
+            </Link>
+            {user && (
+              <Link
+                to={getHomeRoute(user.role)}
+                className="inline-flex min-h-[36px] items-center gap-1 text-xs font-semibold text-slate-900 hover:underline"
+              >
+                <span>Open Dashboard</span>
+                <ArrowRight className="h-3.5 w-3.5" />
+              </Link>
+            )}
+          </div>
+
           <div className="lg:hidden">
             <p className="font-display text-lg font-bold text-slate-900">Meridian Executive</p>
           </div>
